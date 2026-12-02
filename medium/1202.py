@@ -2,33 +2,77 @@ from typing import List
 import collections
 
 class Solution:
-    def union(self, a, b):
-        self.parent[(self.find(a))] = self.find(b)
-
-    def find(self, a):
-        if self.parent[a] != a:
-            self.parent[a] = self.find(self.parent[a])
-        
-        return self.parent[a]
-
     def smallestStringWithSwaps(self, s: str, pairs: List[List[int]]) -> str:
-        self.parent = list(range(len(s)))
-        
-        for a, b in pairs:
-            self.union(a, b)
+        def find(x):
+            root = x
 
-        groups = collections.defaultdict(lambda: ([], []))
-        for i, c in enumerate(s):
-            parent = self.find(i)
-            groups[parent][0].append(i)
-            groups[parent][1].append(c)
+            while parent[root] != root:
+                root = parent[root]
+            while parent[x] != root:
+                parent[x], x = root, parent[x]
+            return root
         
-        res = [''] * len(s)
-        for indexes, chars in groups.values():
-            for i, c in zip(sorted(indexes), sorted(chars)):
-                res[i] = c
+        n = len(s)
+        parent = list(range(n))
+        rank = [0] * n
+
+        for a, b in pairs:
+            ra, rb = find(a), find(b)
+
+            if ra == rb:
+                continue
+
+            if rank[ra] < rank[rb]:
+                ra, rb = rb, ra
+
+            parent[rb] = ra
+
+            if rank[ra] == rank[rb]:
+                rank[ra] += 1
+
+        groups = {}
+
+        for i in range(n):
+            groups.setdefault(find(i), []).append(i)
+
+        res = list(s)
+
+        for idxs in groups.values():
+            if len(idxs) > 1:
+                chars = sorted(res[i] for i in idxs)
+
+                for i, c in zip(idxs, chars):
+                    res[i] = c
+
+        return ''.join(res)
+
+    # def union(self, a, b):
+    #     self.parent[(self.find(a))] = self.find(b)
+
+    # def find(self, a):
+    #     if self.parent[a] != a:
+    #         self.parent[a] = self.find(self.parent[a])
         
-        return "".join(res)
+    #     return self.parent[a]
+
+    # def smallestStringWithSwaps(self, s: str, pairs: List[List[int]]) -> str:
+    #     self.parent = list(range(len(s)))
+        
+    #     for a, b in pairs:
+    #         self.union(a, b)
+
+    #     groups = collections.defaultdict(lambda: ([], []))
+    #     for i, c in enumerate(s):
+    #         parent = self.find(i)
+    #         groups[parent][0].append(i)
+    #         groups[parent][1].append(c)
+        
+    #     res = [''] * len(s)
+    #     for indexes, chars in groups.values():
+    #         for i, c in zip(sorted(indexes), sorted(chars)):
+    #             res[i] = c
+        
+    #     return "".join(res)
 
     # def smallestStringWithSwaps(self, s: str, pairs: List[List[int]]) -> str:
     #     disjointed_sets = collections.defaultdict(set)
