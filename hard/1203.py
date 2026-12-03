@@ -2,6 +2,35 @@ from typing import List
 import collections
 
 class Solution:
+    # def sortItems(self, n: int, m: int, group: List[int], beforeItems: List[List[int]]) -> List[int]:
+    #     def toposort(before):
+    #         after = [[] for _ in before]
+
+    #         for v, earlier in enumerate(before):
+    #             for u in earlier:
+    #                 after[u].append(v)
+
+    #         need = list(map(len, before))
+    #         ready = [v for v, count in enumerate(need) if not count]
+
+    #         for u in ready:
+    #             for v in after[u]:
+    #                 need[v] -= 1
+    #                 if not need[v]:
+    #                     ready.append(v)
+
+    #         return ready if len(ready) == len(before) else []
+
+    #     group = [g if g >= 0 else m + i for i, g in enumerate(group)]
+    #     before_group = [[] for _ in range(m + n)]
+
+    #     for i, g in enumerate(group):
+    #         before_group[g] += [group[j] for j in beforeItems[i] if group[j] != g]
+
+    #     items, groups = toposort(beforeItems), toposort(before_group)
+    #     rank = { g: r for r, g in enumerate(groups) }
+    #     return sorted(items, key=lambda x: rank[group[x]]) if items and groups else []
+
     def sortItems(self, n: int, m: int, group: List[int], beforeItems: List[List[int]]) -> List[int]:
         def topo_sort(graph, degree):
             visited = []
